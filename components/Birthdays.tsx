@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useCachedFetch } from '@/hooks/useCachedFetch'
 import { HandTapIcon } from '@phosphor-icons/react'
 import { titleCase } from '@/lib/format'
+import { romeToday } from '@/lib/birthdays'
 import LoadingState from './LoadingState'
 
 interface BirthdayPerson {
@@ -115,7 +116,8 @@ function BirthdayConfetti({ children }: { children: React.ReactNode }) {
 }
 
 export default function Birthdays() {
-  const { data, error } = useCachedFetch<BirthdayPerson[]>('/api/birthdays/', 60 * 60 * 1000)
+  // The day in the URL: the copy in sessionStorage (and the CDN's) is never reused the next day
+  const { data, error } = useCachedFetch<BirthdayPerson[]>(`/api/birthdays/?d=${romeToday()}`, 60 * 60 * 1000)
 
   if (!data) return <LoadingState error={error} />
 

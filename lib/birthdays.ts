@@ -24,6 +24,25 @@ export function romeToday(now = new Date()) {
   }).format(now)
 }
 
+// Rome's UTC offset in ms at `instant` (+1h in winter, +2h in summer)
+function romeOffsetMs(instant: number) {
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', timeZoneName: 'longOffset' })
+    .formatToParts(instant)
+    .find(p => p.type === 'timeZoneName')!.value // 'GMT+01:00'
+  const [, sign, h, m] = /GMT([+-])(\d{2}):(\d{2})/.exec(name) ?? ['', '+', '0', '0']
+  return (sign === '-' ? -1 : 1) * (Number(h) * 60 + Number(m)) * 60 * 1000
+}
+
+// Seconds from `now` to the next midnight in Rome: how long the birthdays of today stay right.
+// Exact on DST days too (the clocks change at 2-3 AM, so the offset at midnight is the one an
+// hour before it).
+export function secondsUntilRomeMidnight(now = new Date()) {
+  const [year, month, day] = romeToday(now).split('-').map(Number)
+  const midnightUtc = Date.UTC(year, month - 1, day + 1)
+  const midnight = midnightUtc - romeOffsetMs(midnightUtc - 60 * 60 * 1000)
+  return Math.max(1, Math.ceil((midnight - now.getTime()) / 1000))
+}
+
 // Feb 29 birthdays are celebrated on Feb 28 in non-leap years
 function birthdayInYear(year: number, month: number, day: number) {
   if (month === 2 && day === 29 && !isLeapYear(year)) day = 28

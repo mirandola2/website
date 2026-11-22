@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { birthdayWindow, daysUntilBirthday, romeToday, upcomingBirthdays } from './birthdays'
+import { birthdayWindow, daysUntilBirthday, romeToday, secondsUntilRomeMidnight, upcomingBirthdays } from './birthdays'
 
 test('same day and later in the year', () => {
   assert.equal(daysUntilBirthday('2000-06-21', '2026-06-21'), 0)
@@ -58,4 +58,17 @@ test('birthdayWindow covers the next days, one more for Feb 29', () => {
 test('upcoming list keeps Don and Suor with the name', () => {
   const members = [{ fullName: 'DON MARIO ROSSI', birthday: '2000-10-28' }]
   assert.deepEqual(upcomingBirthdays(members, '2026-10-28'), [{ name: 'DON MARIO', last_initial: 'R', t_minus: 0 }])
+})
+
+test('seconds until midnight in Rome', () => {
+  // Winter (UTC+1): 22:00 UTC is 23:00 in Rome
+  assert.equal(secondsUntilRomeMidnight(new Date('2026-01-15T22:00:00Z')), 3600)
+  // Summer (UTC+2): 21:30 UTC is 23:30 in Rome
+  assert.equal(secondsUntilRomeMidnight(new Date('2026-07-15T21:30:00Z')), 1800)
+  // Just after midnight in Rome: almost a whole day
+  assert.equal(secondsUntilRomeMidnight(new Date('2026-01-15T23:00:01Z')), 24 * 3600 - 1)
+  // Spring forward (Mar 29 2026 has 23 hours): from 00:00 Rome (Mar 28 23:00 UTC)
+  assert.equal(secondsUntilRomeMidnight(new Date('2026-03-28T23:00:00Z')), 23 * 3600)
+  // Fall back (Oct 25 2026 has 25 hours): from 00:00 Rome (Oct 24 22:00 UTC)
+  assert.equal(secondsUntilRomeMidnight(new Date('2026-10-24T22:00:00Z')), 25 * 3600)
 })
