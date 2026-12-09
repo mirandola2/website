@@ -5,7 +5,7 @@ import { CheckIcon, CopyIcon, PlusIcon, QuestionIcon, TrashIcon, XIcon } from '@
 import { copyText } from '@/lib/clipboard'
 
 const IBAN = 'IT97C0538766850000004609222'
-const HOLDER = 'AGESCI Gruppo Mirandola 2'
+const HOLDER = 'Agesci Gruppo Mirandola 2 Aps'
 
 const REASONS = ['Censimento', 'Campo', 'Altro evento'] as const
 const BRANCHES = [
