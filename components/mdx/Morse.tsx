@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { PlayIcon, StopIcon } from '@phosphor-icons/react'
+import { DownloadSimpleIcon, PlayIcon, StopIcon } from '@phosphor-icons/react'
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, morseToPulses, morseToText, textToMorse, unitMs } from '@/lib/morse'
 import { playMorse, type MorseOutputs, type MorsePlayback } from '@/lib/morse-output'
+import { audioFileName, encodeMp3, morseToSamples } from '@/lib/morse-audio'
 
 export default function Morse() {
   const [mexText, setMexText] = useState('')
@@ -13,6 +14,7 @@ export default function Morse() {
   const [playing, setPlaying] = useState(false)
   const [open, setOpen] = useState(false)
   const [notice, setNotice] = useState('')
+  const [encoding, setEncoding] = useState(false)
   const playback = useRef<MorsePlayback | null>(null)
 
   const pulses = morseToPulses(mexMorse)
@@ -46,6 +48,28 @@ export default function Morse() {
     } finally {
       playback.current = null
       setPlaying(false)
+    }
+  }
+
+  // The message as an MP3 file at the chosen speed, encoded in the browser. The sound is always in
+  // the file, whatever the outputs chosen for live playback.
+  async function download() {
+    if (!pulses.length || encoding) return
+    setEncoding(true)
+    try {
+      const mp3 = await encodeMp3(morseToSamples(pulses, unitMs(wpm)))
+      const url = URL.createObjectURL(new Blob([mp3], { type: 'audio/mpeg' }))
+      const a = document.createElement('a')
+      a.href = url
+      a.download = audioFileName(mexText)
+      a.click()
+      // Revoked later: Safari may not have started the download when click() returns
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (error) {
+      console.error('MP3 encoding failed:', error)
+      setNotice('Non è stato possibile creare il file audio.')
+    } finally {
+      setEncoding(false)
     }
   }
 
@@ -122,6 +146,10 @@ export default function Morse() {
             >
               {playing ? <StopIcon size={20} weight="fill" aria-hidden /> : <PlayIcon size={20} weight="fill" aria-hidden />}
               {playing ? 'Ferma' : 'Riproduci'}
+            </button>
+            <button type="button" className="btn btn-outline btn-primary w-full" onClick={download} disabled={!pulses.length || encoding}>
+              {encoding ? <span className="loading loading-spinner loading-sm" aria-hidden /> : <DownloadSimpleIcon size={20} weight="bold" aria-hidden />}
+              Scarica audio (MP3)
             </button>
             {notice && (
               <p className="text-sm text-error" role="status">

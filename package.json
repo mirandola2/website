@@ -18,6 +18,7 @@
     "db:dev-login": "tsx scripts/dev-login.mts"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@imagekit/nodejs": "^7.13.0",
     "@libsql/client": "^0.18.0",
     "@mdx-js/loader": "^3.1.1",

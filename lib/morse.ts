@@ -77,6 +77,11 @@ export function morseToPulses(morse: string): Pulse[] {
 // "Words per minute" is defined by the word PARIS, which lasts 50 units: one unit is 1200 / wpm ms
 export const unitMs = (wpm: number) => 1200 / wpm
 
+// The tone, live and in the downloaded file: its pitch, and the ramps at both ends of each signal
+// (an abrupt start and stop makes an audible click)
+export const TONE_HZ = 600
+export const RAMP_S = 0.005
+
 export const MIN_WPM = 0.5
 export const MAX_WPM = 20
 export const WPM_STEP = 0.5

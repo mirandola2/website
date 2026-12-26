@@ -2,7 +2,7 @@
 // Browser only. Everything that needs a user gesture (the audio context, the camera permission for
 // the torch) is created in `playMorse`, which must be called from a click handler.
 
-import type { Pulse } from './morse'
+import { RAMP_S, TONE_HZ, type Pulse } from './morse'
 
 export interface MorseOutputs {
   sound: boolean
@@ -16,10 +16,6 @@ export interface MorsePlayback {
   // What could not be used (e.g. no torch on this device), and why, to tell the user
   warnings: string[]
 }
-
-const TONE_HZ = 600
-// Short ramps on the tone: an abrupt start and stop makes an audible click
-const RAMP_S = 0.005
 
 interface Torch {
   set: (on: boolean) => void
